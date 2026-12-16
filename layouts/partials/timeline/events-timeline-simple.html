@@ -4,6 +4,8 @@
   <!-- Continuous timeline line -->
   <div class="absolute left-10 top-0 bottom-0 w-px bg-stone-200 dark:bg-stone-800 z-0"></div>
   {{ range $events }}
+  {{ $event := . }}
+  {{ $thumb := .Params.thumbnail | default .Params.image }}
   <div class="timeline-item relative pl-20 pb-4">
     <!-- Date label (left of timeline) -->
     <div class="absolute left-0 top-6 w-10 text-right pr-2 z-10">
@@ -21,9 +23,9 @@
               <a href="{{ .RelPermalink }}" class="text-stone-900 dark:text-stone-100">{{ .Title }}</a>
             </h4>
           </div>
-          {{ if and .Params.image (not .Params.image2) }}
+          {{ if and $thumb (not .Params.image2) }}
           <div class="sm:ml-3 flex-shrink-0 self-start">
-            <a href="{{ .RelPermalink }}"><img src="{{ .Params.image | relURL }}" alt="{{ .Title }}" class="w-16 h-12 object-cover border border-stone-200 dark:border-stone-800"></a>
+            <a href="{{ .RelPermalink }}"><img src="{{ $thumb | relURL }}" alt="{{ .Title }}" class="w-16 h-12 object-cover border border-stone-200 dark:border-stone-800"></a>
           </div>
           {{ end }}
         </div>
@@ -34,6 +36,16 @@
         {{ end }}
         {{ if and .Params.image .Params.image2 }}
         {{ partial "accordion/supportingPartials/event-images-double" (dict "image" .Params.image "image2" .Params.image2 "title" .Title "link" .RelPermalink) }}
+        {{ end }}
+        {{ with .Params.photos }}
+        <!-- Extra photos: a strip of small prints, each opening the event page -->
+        <div class="flex flex-wrap gap-2 mt-4">
+          {{ range . }}
+          <a href="{{ $event.RelPermalink }}" class="block">
+            <img src="{{ . | relURL }}" alt="{{ $event.Title }}" loading="lazy" class="h-32 w-auto border border-stone-200 dark:border-stone-800">
+          </a>
+          {{ end }}
+        </div>
         {{ end }}
       </div>
     </div>

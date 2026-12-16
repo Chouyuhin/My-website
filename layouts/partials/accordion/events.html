@@ -1,17 +1,20 @@
+<!-- Homepage list: kept brief. Shows the optional `summary` (falls back to `description`)
+     and the optional `thumbnail` (falls back to `image`). Full details live on the Events page. -->
 {{ range (site.GetPage "/events").Pages.ByDate.Reverse }}
+{{ $thumb := .Params.thumbnail | default .Params.image }}
 <div class="event-item mb-6 pb-6 border-b border-stone-200 dark:border-stone-800">
   <div class="flex flex-col md:flex-row md:items-start gap-3">
     <span class="micro-label md:w-24 md:flex-shrink-0 md:pt-1">{{ .Date.Format "2006-01-02" }}</span>
-    {{ if and .Params.image (not .Params.image2) }}
+    {{ if and $thumb (not .Params.image2) }}
     <div class="flex-shrink-0 self-start">
-      <a href="{{ .RelPermalink }}"><img src="{{ .Params.image | relURL }}" alt="{{ .Title }}" class="w-16 h-12 object-cover border border-stone-200 dark:border-stone-800"></a>
+      <a href="{{ .RelPermalink }}"><img src="{{ $thumb | relURL }}" alt="{{ .Title }}" class="w-16 h-12 object-cover border border-stone-200 dark:border-stone-800"></a>
     </div>
     {{ end }}
     <div class="flex-1">
       <h4 class="text-base font-medium mb-1">
         <a href="{{ .RelPermalink }}" class="text-stone-900 dark:text-stone-100">{{ .Title }}</a>
       </h4>
-      {{ with .Description }}
+      {{ with (.Params.summary | default .Description) }}
       <p class="text-stone-500 dark:text-stone-400 mb-0 mt-1 text-sm">{{ . | markdownify }}</p>
       {{ end }}
       {{ if and .Params.image .Params.image2 }}

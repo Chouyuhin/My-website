@@ -11,9 +11,32 @@
   {{ if and .Params.image .Params.image2 }}
   {{ partial "accordion/supportingPartials/event-images-double" (dict "image" .Params.image "image2" .Params.image2 "title" .Title) }}
   {{ else if .Params.image }}
-  <a href="{{ .Params.image | relURL }}" class="block overflow-hidden">
+  {{/* A portrait lead image takes half the column so it doesn't tower over the page. */}}
+  {{ $portrait := false }}
+  {{ $file := printf "static/%s" (strings.TrimPrefix "/" .Params.image) }}
+  {{ if fileExists $file }}{{ with imageConfig $file }}{{ $portrait = gt .Height .Width }}{{ end }}{{ end }}
+  <a href="{{ .Params.image | relURL }}" class="block overflow-hidden {{ if $portrait }}sm:w-1/2{{ end }}">
     <img src="{{ .Params.image | relURL }}" alt="{{ .Title }}" class="w-full h-auto">
   </a>
+  {{ end }}
+
+  {{ with .Params.photos }}
+  {{/* Extra photos: rows of up to three below the lead image. Each photo's width follows its
+       aspect ratio, so portrait and landscape shots share one row height. Each opens at full size. */}}
+  {{ $photos := . }}
+  {{ range $start := seq 0 3 (sub (len $photos) 1) }}
+  <div class="flex items-start gap-3 mt-3">
+    {{ range first 3 (after $start $photos) }}
+    {{ $ratio := 1.3333 }}
+    {{ $file := printf "static/%s" (strings.TrimPrefix "/" .) }}
+    {{ if fileExists $file }}{{ with imageConfig $file }}{{ $ratio = div (float .Width) .Height }}{{ end }}{{ end }}
+    {{ $r := printf "%.4f" $ratio }}
+    <a href="{{ . | relURL }}" class="group block overflow-hidden" style="flex: {{ $r }} 1 0%; aspect-ratio: {{ $r }}; max-width: calc({{ $r }} * 36rem);">
+      <img src="{{ . | relURL }}" alt="{{ $.Title }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.015]">
+    </a>
+    {{ end }}
+  </div>
+  {{ end }}
   {{ end }}
 
   {{ with .Content }}
